@@ -1,3 +1,4 @@
+import asyncio
 import pygame
 import time
 from snake import Snake
@@ -49,32 +50,36 @@ def lose():
 	pygame.quit()  # Quits the Pygame modules
 	quit()  # Quits the screen
 
-while True:
-	screen.fill(black)
-	for event in pygame.event.get():
-		if event.type == pygame.KEYDOWN:
-			if event.key == pygame.K_RIGHT:
-				snake.change_direction = 'RIGHT'
-			if event.key == pygame.K_LEFT:
-				snake.change_direction = 'LEFT'
-			if event.key == pygame.K_UP:
-				snake.change_direction = 'UP'
-			if event.key == pygame.K_DOWN:
-				snake.change_direction = 'DOWN'
-	snake.move()
-	pygame.draw.rect(screen, red, pygame.Rect(fruit.location[0], fruit.location[1], 10, 10))
-	for block in snake.body:
-		pygame.draw.rect(screen, green, pygame.Rect(block[0], block[1], 10, 10))
-	eaten = fruiteaten()
-	if eaten:
-		fruit.respawn(800, 600)
-		snake.add_length(True)
-	else:
-		snake.add_length(False)
-	if snake.hit_wall(800, 600) == True or snake.hit_body() == True:
-		lose()
-	showscore(1, white, "arial", 25 )
-	pygame.display.update()
-	clock.tick(10)
+async def main():
+	while True:
+		screen.fill(black)
+		for event in pygame.event.get():
+			if event.type == pygame.KEYDOWN:
+				if event.key == pygame.K_RIGHT:
+					snake.change_direction = 'RIGHT'
+				if event.key == pygame.K_LEFT:
+					snake.change_direction = 'LEFT'
+				if event.key == pygame.K_UP:
+					snake.change_direction = 'UP'
+				if event.key == pygame.K_DOWN:
+					snake.change_direction = 'DOWN'
+		snake.move()
+		pygame.draw.rect(screen, red, pygame.Rect(fruit.location[0], fruit.location[1], 10, 10))
+		for block in snake.body:
+			pygame.draw.rect(screen, green, pygame.Rect(block[0], block[1], 10, 10))
+		eaten = fruiteaten()
+		if eaten:
+			fruit.respawn(800, 600)
+			snake.add_length(True)
+		else:
+			snake.add_length(False)
+		if snake.hit_wall(800, 600) == True or snake.hit_body() == True:
+			lose()
+		showscore(1, white, "arial", 25 )
+		pygame.display.update()
+		clock.tick(10)
+		await asyncio.sleep(0)
 
+	pygame.quit()
 
+asyncio.run(main())
